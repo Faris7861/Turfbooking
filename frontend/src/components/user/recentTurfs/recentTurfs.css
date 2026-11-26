@@ -1,29 +1,47 @@
 .turfs-section {
   width: 100%;
-  font-family: "Inter", sans-serif;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
 }
 
 .turfs-title {
-  font-size: 22px;
-  font-weight: 600;
-  margin-bottom: 20px;
-  color: #111;
+  font-size: 24px;
+  font-weight: 700;
+  margin: 0 0 4px;
+  color: var(--slate-900);
 }
 
-.turfs-wrapper {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 24px;
+.turfs-subtitle {
+  margin: 0;
+  font-size: 14px;
+  color: var(--slate-500);
+}
+
+.muted-msg {
+  color: var(--slate-500);
+  font-size: 14px;
+}
+
+.turfs-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
 }
 
 .turf-card {
-  width: calc(33.33% - 16px);
-  background: #ffffff;
-  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-md);
   overflow: hidden;
-  box-shadow: 0 3px 12px rgba(0,0,0,0.08);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
   cursor: pointer;
   display: flex;
   flex-direction: column;
@@ -31,50 +49,114 @@
 
 .turf-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+  box-shadow: var(--shadow-md);
+  border-color: var(--brand-border);
+}
+
+.turf-image-wrap {
+  position: relative;
+  height: 190px;
+  background: var(--slate-100);
+  overflow: hidden;
 }
 
 .turf-image {
   width: 100%;
-  height: 180px;
+  height: 100%;
   object-fit: cover;
+  display: block;
+}
+
+.turf-price-pill {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.88);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
 }
 
 .turf-info {
-  padding: 12px 14px;
+  padding: 16px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 8px;
+  flex: 1;
+}
+
+.turf-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
 }
 
 .turf-name {
-  font-size: 16px;
-  font-weight: 600;
-  color: #111;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--slate-900);
   margin: 0;
-}
-
-.turf-location {
-  font-size: 14px;
-  color: #666;
-  margin: 0;
+  text-transform: capitalize;
 }
 
 .turf-rating {
-  font-size: 14px;
-  font-weight: 500;
-  color: #222;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #fef3c7;
+  color: #b45309;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
 }
 
-/* Responsive Fixes */
-@media (max-width: 900px) {
-  .turf-card {
-    width: calc(50% - 12px);
+.turf-location {
+  font-size: 13px;
+  color: var(--slate-500);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-transform: capitalize;
+}
+
+.turf-card-footer {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--slate-100);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.turf-hours {
+  font-size: 12px;
+  color: var(--slate-500);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.turf-book-link {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--brand-hover);
+}
+
+@media (max-width: 960px) {
+  .turfs-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 600px) {
-  .turf-card {
-    width: 100%;
+@media (max-width: 620px) {
+  .turfs-grid {
+    grid-template-columns: 1fr;
   }
 }

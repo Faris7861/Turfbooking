@@ -1,63 +1,100 @@
-.header {
+.hero-header {
   width: 100%;
-  padding: 80px 24px;
-  background: #f8f9fb;
+  background: linear-gradient(135deg, #064e3b 0%, #0f172a 68%, #1e293b 100%);
+  color: #fff;
+  padding: 72px 24px;
+}
+
+.hero-inner {
+  max-width: 820px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.18);
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  color: #6ee7b7;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 18px;
+}
+
+.hero-title {
+  margin: 0 0 14px;
+  font-size: 42px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: #fff;
+}
+
+.hero-subtitle {
+  margin: 0 auto 30px;
+  max-width: 620px;
+  font-size: 16px;
+  color: #cbd5e1;
+}
+
+.hero-search-bar {
+  display: flex;
+  gap: 10px;
+  max-width: 640px;
+  margin: 0 auto 22px;
+  padding: 8px;
+  background: rgba(255, 255, 255, 0.96);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+}
+
+.hero-input-wrap {
+  flex: 1;
   display: flex;
   align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
+  gap: 10px;
+  padding-left: 12px;
 }
 
-.header-content {
-  max-width: 880px;
-  text-align: center;
-  font-family: "Inter", sans-serif;
+.hero-search-icon {
+  color: var(--slate-400);
 }
 
-.header-title {
-  font-size: 32px;
-  font-weight: 600;
-  margin: 0 0 12px 0;
-  color: #111;
-}
-
-.header-subtitle {
-  font-size: 16px;
-  color: #555;
-  margin: 0 0 28px 0;
-}
-
-.header-btn {
-  padding: 12px 24px;
-  font-size: 15px;
-  font-weight: 500;
+.hero-input-wrap input {
+  width: 100%;
   border: none;
-  border-radius: 6px;
-  background: #111;
-  color: #fff;
-  cursor: pointer;
-  transition: opacity 0.2s ease;
+  background: transparent;
+  font-size: 14px;
+  color: var(--slate-900);
+  padding: 8px 4px;
 }
 
-.header-btn:hover {
-  opacity: 0.85;
+.hero-input-wrap input:focus {
+  outline: none;
 }
 
-@media (max-width: 600px) {
-  .header {
-    padding: 60px 16px;
+.hero-highlights {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 13px;
+  color: #94a3b8;
+}
+
+@media (max-width: 640px) {
+  .hero-header {
+    padding: 52px 16px;
   }
 
-  .header-title {
-    font-size: 26px;
+  .hero-title {
+    font-size: 28px;
   }
 
-  .header-subtitle {
-    font-size: 15px;
-  }
-
-  .header-btn {
-    padding: 10px 20px;
-    font-size: 14px;
+  .hero-search-bar {
+    flex-direction: column;
   }
 }

@@ -1,19 +1,45 @@
 import express from "express";
-import { verifyAdmin, verifyClient, verifyIfClient, verifyTurfOwner, verifyUser } from "../utils/verifyToken.js";
-import { createBooking, createOfflineBooking, createTurf, deleteTurf, getAvailability, getBookings, getTurf, getTurfs, getTurfsByClient, updateTurf } from "../controllers/turf.js";
+import {
+  verifyClient,
+  verifyIfClient,
+  verifyRegularUser,
+  verifyToken,
+  verifyTurfOwner,
+  verifyUser,
+} from "../utils/verifyToken.js";
+import {
+  cancelBooking,
+  createBooking,
+  createOfflineBooking,
+  createTurf,
+  deleteTurf,
+  getAvailability,
+  getBookings,
+  getClientBookings,
+  getTurf,
+  getTurfs,
+  getTurfsByClient,
+  getUserBookings,
+  updateTurf,
+} from "../controllers/turf.js";
 
 const router = express.Router();
 
+// Client & user booking queries (must come before /:id)
+router.get("/client/:clientId/bookings", verifyClient, getClientBookings);
+router.get("/client/:clientId", verifyClient, getTurfsByClient);
+router.get("/bookings/user/:userId", verifyUser, getUserBookings);
+router.get("/bookings/:turfId", verifyTurfOwner, getBookings);
+router.post("/bookings", verifyRegularUser, createBooking);
+router.post("/bookings/offline", verifyIfClient, createOfflineBooking);
+router.patch("/bookings/:bookingId/cancel", verifyToken, cancelBooking);
+
+// Turf CRUD & public search
 router.post("/", verifyIfClient, createTurf);
 router.put("/:id", verifyTurfOwner, updateTurf);
 router.delete("/:id", verifyTurfOwner, deleteTurf);
-router.get("/:id", getTurf);
-router.get("/",getTurfs);
-
 router.get("/:id/availability", getAvailability);
-router.post("/bookings",  createBooking);
-router.post("/bookings/offline",  createOfflineBooking);
-router.get("/bookings/:turfId", getBookings)
-router.get("/client/:clientId",  getTurfsByClient);
+router.get("/:id", getTurf);
+router.get("/", getTurfs);
 
 export default router;

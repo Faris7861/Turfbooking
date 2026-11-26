@@ -4,18 +4,17 @@ import Header from "../../../components/user/header/Header";
 import RecentTurfs from "../../../components/user/recentTurfs/RecentTurfs";
 import Footer from "../../../components/common/footer/Footer";
 
-
 const Home = () => {
   return (
-    <div className="home">
+    <div className="page-shell">
       <Navbar />
 
       <div className="home-content">
         <Header />
 
-        <section className="home-section">
+        <main className="page-main">
           <RecentTurfs />
-        </section>
+        </main>
       </div>
 
       <Footer />
@@ -23,4 +22,4 @@ const Home = () => {
   );
 };
 
-export default Home
+export default Home;

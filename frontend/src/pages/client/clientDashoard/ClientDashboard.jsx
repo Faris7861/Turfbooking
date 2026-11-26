@@ -1,14 +1,18 @@
-import React from 'react'
-import Navbar from '../../../components/client/navbar/Navbar'
-import ViewBookings from '../../../components/client/viewBookings/ViewBookings'
+import Navbar from "../../../components/client/navbar/Navbar";
+import ViewBookings from "../../../components/client/viewBookings/ViewBookings";
+import Footer from "../../../components/common/footer/Footer";
+import "./clientDashboard.css";
 
 const ClientDashboard = () => {
   return (
-    <div>
+    <div className="page-shell">
       <Navbar />
-      <ViewBookings />
+      <main className="page-main">
+        <ViewBookings />
+      </main>
+      <Footer />
     </div>
-  )
-}
+  );
+};
 
-export default ClientDashboard
+export default ClientDashboard;

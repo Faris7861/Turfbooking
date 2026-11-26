@@ -6,26 +6,34 @@ const usePost = (url) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  const execute = async (body = {}) => {
+  const execute = async (body = {}, method = "post", customUrl = null) => {
     setLoading(true);
     setError(null);
 
     try {
-      const res = await axios.post(url, body, {
+      const res = await axios({
+        method,
+        url: customUrl || url,
+        data: body,
         headers: { "Content-Type": "application/json" },
-        withCredentials: true, // only if you use cookies/sessions
+        withCredentials: true,
       });
       setData(res.data);
       setLoading(false);
       return res.data;
     } catch (err) {
-      setError(err.response?.data || err.message);
+      const message =
+        err.response?.data?.message ||
+        (typeof err.response?.data === "string" ? err.response.data : null) ||
+        err.message ||
+        "Something went wrong";
+      setError(message);
       setLoading(false);
       return null;
     }
   };
 
-  return { data, loading, error, execute };
+  return { data, loading, error, setError, execute };
 };
 
 export default usePost;

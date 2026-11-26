@@ -1,38 +1,35 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import axios from "axios";
-import { useEffect } from "react";
 
 const useFetch = (url) => {
-    const [data, setData] = useState([])
-    const [loading, setLoading] = useState(false)
-    const [error, setError] = useState(false)
+  const [data, setData] = useState([]);
+  const [loading, setLoading] = useState(Boolean(url));
+  const [error, setError] = useState(null);
 
-    useEffect(() => {
-        const fetchData = async () => {
-            setLoading(true)
-            try {
-                const res = await axios.get(url);
-                setData(res.data);
-            }catch (err){
-                setError(err)
-            }
-            setLoading(false)
-        };
-        fetchData();
-    },[url]);
+  const fetchData = useCallback(async () => {
+    if (!url) {
+      setLoading(false);
+      setError(null);
+      return;
+    }
 
-    const reFetch = async () => {
-            setLoading(true)
-            try {
-                const res = await axios.get(url);
-                setData(res.data);
-            }catch (err){
-                setError(err)
-            }
-            setLoading(false)
-        };
-    
-        return {data,loading,error,reFetch}
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await axios.get(url, { withCredentials: true });
+      setData(res.data);
+    } catch (err) {
+      setError(err.response?.data?.message || err.message || "Request failed");
+    } finally {
+      setLoading(false);
+    }
+  }, [url]);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
+  return { data, loading, error, reFetch: fetchData };
 };
 
 export default useFetch;

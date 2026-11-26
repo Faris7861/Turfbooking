@@ -1,7 +1,12 @@
 function generateSlots(openTime = "00:00", closeTime = "24:00") {
   const slots = [];
-  const start = parseInt(openTime.split(":")[0]);
-  const end = parseInt(closeTime.split(":")[0]);
+  const start = Number.parseInt(String(openTime).split(":")[0], 10);
+  let end = Number.parseInt(String(closeTime).split(":")[0], 10);
+
+  if (Number.isNaN(start)) return slots;
+  if (Number.isNaN(end) || (end === 0 && start >= 0)) {
+    end = 24;
+  }
 
   for (let h = start; h < end; h++) {
     slots.push({

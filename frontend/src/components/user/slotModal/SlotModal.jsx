@@ -1,42 +1,54 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import "./slotModal.css";
 import useFetch from "../../../hooks/useFetch";
 import usePost from "../../../hooks/usePost";
+import {
+  formatCurrency,
+  formatDisplayDate,
+  formatTime12h,
+  getLocalDateString,
+  getNext7Days,
+} from "../../../utils/format";
 
-const SlotModal = ({ turfId, userId, onClose }) => {
+const SlotModal = ({ turf, user, onClose }) => {
+  const navigate = useNavigate();
   const days = getNext7Days();
   const [selectedDay, setSelectedDay] = useState(days[0].date);
   const [selectedSlot, setSelectedSlot] = useState(null);
+  const [confirmedBooking, setConfirmedBooking] = useState(null);
 
   const {
     data: slots,
     loading,
     error,
     reFetch,
-  } = useFetch(`/api/turfs/${turfId}/availability?date=${selectedDay}`);
-
+  } = useFetch(turf?.id ? `/api/turfs/${turf.id}/availability?date=${selectedDay}` : null);
 
   const {
     execute: postBooking,
     loading: bookingLoading,
     error: bookingError,
+    setError: setBookingError,
   } = usePost("/api/turfs/bookings");
 
-  useEffect(() => {
-    reFetch();
-    setSelectedSlot(null);
-  }, [selectedDay]);
-
   const currentHour = new Date().getHours();
-  const todayStr = new Date().toISOString().split("T")[0];
+  const todayStr = getLocalDateString();
+  const isPlayer = user?.role_id === 3;
+
+  const handleDayChange = (date) => {
+    setSelectedDay(date);
+    setSelectedSlot(null);
+    setConfirmedBooking(null);
+    setBookingError(null);
+  };
 
   const handleBook = async () => {
-    if (!selectedSlot) return;
+    if (!selectedSlot || !isPlayer) return;
 
     const payload = {
-      turf_id: Number(turfId),
-      user_id: Number(userId),
-      booking_date: selectedDay, 
+      turf_id: Number(turf.id),
+      booking_date: selectedDay,
       start_time: selectedSlot.start_time,
       end_time: selectedSlot.end_time,
     };
@@ -44,90 +56,165 @@ const SlotModal = ({ turfId, userId, onClose }) => {
     const res = await postBooking(payload);
     if (!res) return;
 
-    await reFetch();
+    setConfirmedBooking(res);
     setSelectedSlot(null);
+    await reFetch();
   };
 
-
   return (
-    <div className="slot-backdrop">
-      <div className="slot-modal">
+    <div className="slot-backdrop" onClick={onClose}>
+      <div className="slot-modal" onClick={(e) => e.stopPropagation()}>
         <div className="slot-header">
-          <h3>Choose Your Slot</h3>
-          <button className="close-btn" onClick={onClose}>
+          <div>
+            <h3>Select Date & Time Slot</h3>
+            <p className="slot-sub">
+              {turf?.name} • {formatCurrency(turf?.hourly_rate)}/hr
+            </p>
+          </div>
+          <button type="button" className="close-btn" onClick={onClose} aria-label="Close">
             ✕
           </button>
         </div>
 
         <div className="day-row">
-          {days.map((d, i) => (
-            <div
-              key={i}
+          {days.map((d) => (
+            <button
+              type="button"
+              key={d.date}
               className={`day-item ${selectedDay === d.date ? "active" : ""}`}
-              onClick={() => setSelectedDay(d.date)}
+              onClick={() => handleDayChange(d.date)}
             >
-              <div className="day-name">{d.day}</div>
-              <div className="day-date">{d.dateNum}</div>
-            </div>
+              <span className="day-name">{d.day}</span>
+              <span className="day-date">
+                {d.dateNum} {d.monthShort}
+              </span>
+            </button>
           ))}
         </div>
 
+        {confirmedBooking && (
+          <div className="slot-alert-box">
+            <div className="alert alert-success" style={{ marginBottom: 0 }}>
+              <strong>Booking confirmed!</strong> Reserved for{" "}
+              {formatDisplayDate(confirmedBooking.booking_date)} (
+              {formatTime12h(confirmedBooking.start_time)} –{" "}
+              {formatTime12h(confirmedBooking.end_time)}).{" "}
+              <button
+                type="button"
+                className="inline-link-btn"
+                onClick={() => {
+                  onClose();
+                  navigate("/bookings");
+                }}
+              >
+                View My Bookings →
+              </button>
+            </div>
+          </div>
+        )}
+
+        {bookingError && (
+          <div className="slot-alert-box">
+            <div className="alert alert-error" style={{ marginBottom: 0 }}>
+              {bookingError}
+            </div>
+          </div>
+        )}
+
+        <div className="slot-legend">
+          <span>
+            <i className="legend-dot available" /> Available
+          </span>
+          <span>
+            <i className="legend-dot selected" /> Selected
+          </span>
+          <span>
+            <i className="legend-dot booked" /> Booked / Past
+          </span>
+        </div>
+
         <div className="time-grid">
-          {loading && <p>Loading slots...</p>}
-          {error && <p>Error loading slots</p>}
+          {loading && <p className="muted-msg">Loading slots...</p>}
+          {error && <div className="alert alert-error">Error loading slots: {error}</div>}
 
           {!loading &&
-            slots &&
+            Array.isArray(slots) &&
             slots.map((slot, i) => {
               const isToday = selectedDay === todayStr;
-              const slotHour = parseInt(slot.start_time.split(":")[0], 10);
-              const endHour = slotHour + 1;
-              const isPast = isToday && endHour <= currentHour;
+              const slotHour = Number.parseInt(slot.start_time.split(":")[0], 10);
+              const isPast = isToday && slotHour <= currentHour;
 
               const blocked = !slot.available || isPast;
               const selected = selectedSlot?.start_time === slot.start_time;
 
               return (
-                <div
+                <button
+                  type="button"
                   key={i}
-                  className={`time-item ${selected ? "selected" : ""} ${blocked ? "blocked" : ""}`}
+                  disabled={blocked}
+                  className={`time-item ${selected ? "selected" : ""} ${
+                    blocked ? "blocked" : ""
+                  }`}
                   onClick={() => !blocked && setSelectedSlot(slot)}
                 >
-                  {slot.start_time} - {slot.end_time}
-                </div>
+                  <span>{formatTime12h(slot.start_time)}</span>
+                  <small>to {formatTime12h(slot.end_time)}</small>
+                </button>
               );
             })}
         </div>
 
         <div className="slot-footer">
-          <button
-            className="confirm-btn"
-            disabled={!selectedSlot || bookingLoading}
-            onClick={handleBook}
-          >
-            {bookingLoading ? "Booking..." : "Book Now"}
-          </button>
+          {isPlayer ? (
+            <>
+              <div className="slot-summary">
+                {selectedSlot ? (
+                  <>
+                    <strong>
+                      {formatTime12h(selectedSlot.start_time)} –{" "}
+                      {formatTime12h(selectedSlot.end_time)}
+                    </strong>
+                    <span>
+                      {formatDisplayDate(selectedDay)} • {formatCurrency(turf?.hourly_rate)}
+                    </span>
+                  </>
+                ) : (
+                  <span>Pick an available slot above</span>
+                )}
+              </div>
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={!selectedSlot || bookingLoading}
+                onClick={handleBook}
+              >
+                {bookingLoading ? "Confirming..." : "Confirm Booking"}
+              </button>
+            </>
+          ) : (
+            <div className="slot-auth-prompt">
+              <span>
+                {user
+                  ? "Switch to a Player account to book slots online."
+                  : "Sign in as a Player to book this slot."}
+              </span>
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={() =>
+                  navigate("/login", {
+                    state: { role_id: 3, from: `/turfs/${turf?.id}` },
+                  })
+                }
+              >
+                Sign In as Player
+              </button>
+            </div>
+          )}
         </div>
-
-        {bookingError && <p className="booking-error">Booking failed</p>}
       </div>
     </div>
   );
 };
-
-function getNext7Days() {
-  const res = [];
-  const options = { weekday: "long" };
-  for (let i = 0; i < 7; i++) {
-    const d = new Date();
-    d.setDate(d.getDate() + i);
-    res.push({
-      day: d.toLocaleDateString("en-US", options),
-      dateNum: d.getDate(),
-      date: d.toISOString().split("T")[0], // critical fix (backend format)
-    });
-  }
-  return res;
-}
 
 export default SlotModal;

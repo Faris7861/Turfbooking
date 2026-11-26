@@ -2,9 +2,6 @@ import jwt from "jsonwebtoken";
 import { createError } from "./error.js";
 import { pool } from "./db.js";
 
-// -----------------------------
-// Base token verification
-// -----------------------------
 export const verifyToken = (req, res, next) => {
   const token = req.cookies.access_token;
 
@@ -14,18 +11,20 @@ export const verifyToken = (req, res, next) => {
 
   jwt.verify(token, process.env.JWT_SECRET, (err, user) => {
     if (err) return next(createError(403, "Token is not valid!"));
-    req.user = user; // { id, role_id }
+    req.user = {
+      ...user,
+      id: Number(user.id),
+      role_id: Number(user.role_id),
+    };
     next();
   });
 };
 
-// -----------------------------
-// Verify a user can access their own resources (or admins)
-// -----------------------------
 export const verifyUser = (req, res, next) => {
-  verifyToken(req, res, () => {
-    // role_id 1 = admin
-    if (req.user.id === parseInt(req.params.id) || req.user.role_id === 1) {
+  verifyToken(req, res, (err) => {
+    if (err) return next(err);
+    const paramId = Number(req.params.id ?? req.params.userId);
+    if (req.user.id === paramId || req.user.role_id === 1) {
       next();
     } else {
       return next(createError(403, "You are not authorized!"));
@@ -33,31 +32,23 @@ export const verifyUser = (req, res, next) => {
   });
 };
 
-// -----------------------------
-// Verify only admins
-// -----------------------------
 export const verifyAdmin = (req, res, next) => {
-  verifyToken(req, res, () => {
+  verifyToken(req, res, (err) => {
+    if (err) return next(err);
     if (req.user.role_id === 1) {
       next();
     } else {
-      return next(createError(403, "You are not authorized!"));
+      return next(createError(403, "Admin access required!"));
     }
   });
 };
 
-// -----------------------------
-// Verify only clients
-// -----------------------------
 export const verifyClient = (req, res, next) => {
-  verifyToken(req, res, () => {
-    // Only allow:
-    // - the client themselves (req.user.id === params.id)
-    // - OR admin (role 1)
-    if (req.user.role_id === 2 && req.user.id === parseInt(req.params.id)) {
+  verifyToken(req, res, (err) => {
+    if (err) return next(err);
+    const paramId = Number(req.params.id ?? req.params.clientId);
+    if ((req.user.role_id === 2 && req.user.id === paramId) || req.user.role_id === 1) {
       next();
-    } else if (req.user.role_id === 1) {
-      next(); // admin override
     } else {
       return next(createError(403, "You are not authorized!"));
     }
@@ -65,40 +56,34 @@ export const verifyClient = (req, res, next) => {
 };
 
 export const verifyIfClient = (req, res, next) => {
-  verifyToken(req, res, () => {
-    if (req.user.role_id === 2) {
+  verifyToken(req, res, (err) => {
+    if (err) return next(err);
+    if (req.user.role_id === 2 || req.user.role_id === 1) {
       next();
     } else {
-      return next(createError(403, "Only clients can perform this action"));
+      return next(createError(403, "Only turf owners (clients) can perform this action"));
     }
   });
 };
 
-
-// -----------------------------
-// Verify only regular users
-// -----------------------------
 export const verifyRegularUser = (req, res, next) => {
-  verifyToken(req, res, () => {
+  verifyToken(req, res, (err) => {
+    if (err) return next(err);
     if (req.user.role_id === 3) {
       next();
     } else {
-      return next(createError(403, "You are not authorized!"));
+      return next(createError(403, "Only player/user accounts can perform this action"));
     }
   });
 };
 
-
-
 export const verifyTurfOwner = async (req, res, next) => {
-  verifyToken(req, res, async () => {
+  verifyToken(req, res, async (err) => {
+    if (err) return next(err);
     try {
-      const turfId = req.params.id;
+      const turfId = Number(req.params.id ?? req.params.turfId);
 
-      const result = await pool.query(
-        "SELECT * FROM turfs WHERE id = $1",
-        [turfId]
-      );
+      const result = await pool.query("SELECT * FROM turfs WHERE id = $1", [turfId]);
 
       if (result.rowCount === 0) {
         return next(createError(404, "Turf not found"));
@@ -106,16 +91,14 @@ export const verifyTurfOwner = async (req, res, next) => {
 
       const turf = result.rows[0];
 
-      // Allow if:
-      // 1. Admin (role_id = 1)
-      // 2. Client owns the turf
       if (req.user.role_id === 1 || (req.user.role_id === 2 && turf.client_id === req.user.id)) {
+        req.turf = turf;
         next();
       } else {
-        return next(createError(403, "You are not authorized to modify this turf"));
+        return next(createError(403, "You are not authorized to access or modify this turf"));
       }
-    } catch (err) {
-      next(err);
+    } catch (dbErr) {
+      next(dbErr);
     }
   });
 };

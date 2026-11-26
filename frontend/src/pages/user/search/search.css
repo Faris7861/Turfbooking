@@ -1,7 +1,68 @@
-.search-page {
-  width: 100%;
-  min-height: 100vh;
-  background: #f9fafb;
+.search-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.search-title {
+  margin: 0 0 4px;
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--slate-900);
+}
+
+.search-subtitle {
+  margin: 0;
+  font-size: 14px;
+  color: var(--slate-500);
+}
+
+.search-count {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--slate-600);
+  background: var(--slate-100);
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+
+.search-toolbar {
+  padding: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.search-filters {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.filter-select {
+  padding: 10px 12px;
+  border: 1px solid var(--slate-300);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--slate-800);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.filter-select:focus {
+  outline: none;
+  border-color: var(--brand);
+}
+
+.search-results {
   display: flex;
   flex-direction: column;
+  gap: 16px;
 }
